@@ -6,6 +6,11 @@ _None._
 
 ## Completed
 
+### 2026-07-08 — Documentation: troubleshooting section
+
+- [x] Add a Troubleshooting section to `README.md` covering common config,
+      Brave, SearXNG, and LLM (OpenAI/OpenRouter/Ollama) errors.
+
 ### 2026-07-08 — Command-line interface
 
 - [x] Add `web_search_agent/cli.py` — argparse CLI supporting a one-shot

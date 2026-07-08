@@ -157,3 +157,24 @@ pytest
 - If only `BRAVE_API_KEY` is set → the agent uses `search_brave`.
 - If only `SEARXNG_BASE_URL` is set → the agent uses `search_searxng`.
 - If neither or both are set → a clear validation error is raised.
+
+## Troubleshooting
+
+| Symptom | Likely cause & fix |
+| ------- | ------------------ |
+| `Configuration error: No web search provider configured…` | Neither `BRAVE_API_KEY` nor `SEARXNG_BASE_URL` is set. Set exactly one in your `.env`. |
+| `Configuration error: Both BRAVE_API_KEY and SEARXNG_BASE_URL are set…` | Only one search backend may be active. Clear the one you're not using. |
+| Settings ignore your `.env` | The `.env` file must be in the directory you run the command from (settings load `./.env`). Confirm it exists and copy from `.env.example` if not. |
+| Brave returns `401 Unauthorized` | Invalid or missing `BRAVE_API_KEY`. Check the key in the [Brave API dashboard](https://api-dashboard.search.brave.com/). |
+| Brave returns `429 Too Many Requests` | You've hit the plan's rate/quota limit (the free tier is limited). Wait, slow down requests, or upgrade the plan. |
+| Brave returns fewer results than `max_results` | Brave caps `count` at 20 per request; `search_brave` clamps to that. Some queries also simply return fewer web results. |
+| SearXNG returns `403 Forbidden` | The instance has JSON output disabled. Add `json` to `search.formats` in its `settings.yml` and restart. |
+| SearXNG connection refused / timeout | The instance isn't reachable at `SEARXNG_BASE_URL`. Verify it's running and the URL/port are correct (e.g. `http://localhost:8080`). |
+| LLM `Connection refused` with Ollama | `ollama serve` isn't running, or `LLM_BASE_URL` is wrong. Use `http://localhost:11434/v1` and ensure the model in `LLM_CHOICE` is pulled (`ollama pull <model>`). |
+| LLM `401` / auth errors (OpenAI/OpenRouter) | Check `LLM_API_KEY` and that `LLM_BASE_URL` matches the provider (`https://api.openai.com/v1` or `https://openrouter.ai/api/v1`). |
+| `Model not found` / 404 from the LLM | `LLM_CHOICE` isn't a valid model name for the configured provider. |
+| `ModuleNotFoundError` when running | The virtual environment isn't active or dependencies aren't installed. Run `source .venv/bin/activate` and `pip install -r requirements.txt`. |
+
+> **Tip:** to isolate whether a problem is in the search backend or the LLM, run
+> the direct search snippet in step&nbsp;4 of [Usage](#usage) — it exercises the
+> search backend only, with no LLM involved.
